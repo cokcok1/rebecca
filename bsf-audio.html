@@ -216,7 +216,7 @@ main.addEventListener('click', event => {
     const section = button.closest('section');
     const audio = document.createElement('audio');
     audio.preload = 'none';
-    audio.src = 'https://drive.google.com/uc?export=download&id=' + button.dataset.audio;
+    audio.src = 'https://drive.usercontent.google.com/download?export=download&confirm=t&id=' + button.dataset.audio;
     const message = document.createElement('p');
     message.className = 'playback-state';
     message.textContent = '載入錄音…';
