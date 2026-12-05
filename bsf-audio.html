@@ -3,63 +3,221 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BSF 羅馬書 · 第一課粵語錄音</title>
+<title>BSF 羅馬書 · 粵語錄音</title>
 <style>
-:root { color-scheme: dark; font-family: system-ui, sans-serif; background: #101926; color: #fff; }
+* { box-sizing: border-box; }
+:root { color-scheme: dark; font-family: system-ui, sans-serif; color: white; background: #000; }
 body { margin: 0; }
-main { max-width: 44rem; margin: auto; padding: clamp(1rem, 5vw, 3rem); }
-h1 { font-size: clamp(2rem, 7vw, 4rem); margin: 0 0 1rem; }
-h2 { font-size: clamp(1.6rem, 6vw, 2.5rem); }
-p { font-size: 1.25rem; line-height: 1.65; }
-button { width: 100%; border: 0; cursor: pointer; font-family: inherit; display: block; box-sizing: border-box; margin: 1rem 0; padding: 1.15rem; border-radius: .75rem; background: #ffe58a; color: #141a24; font-size: clamp(1.5rem, 5vw, 2.25rem); font-weight: 700; text-align: center; text-decoration: underline; text-underline-offset: .2em; }
-button:focus-visible, iframe:focus-visible { outline: 4px solid white; outline-offset: 5px; }
-#stop { background: #fff; }
-#status { min-height: 1.65em; }
-iframe { display: block; width: 100%; height: 18rem; border: 2px solid #9caabd; border-radius: .75rem; box-sizing: border-box; }
-[hidden] { display: none !important; }
+main { max-width: 68rem; margin: auto; padding: .75rem; }
+h1 { font-size: clamp(2rem, 8vw, 4.5rem); margin: .25em 0; }
+p { font-size: clamp(1.15rem, 3vw, 1.65rem); line-height: 1.5; }
+section { padding: .9rem 0; border-top: 2px solid #777; }
+.row { display: grid; grid-template-columns: 1fr 1fr .85fr; gap: clamp(.35rem, 1.5vw, 1rem); }
+button { min-width: 0; min-height: clamp(7rem, 20vw, 13rem); border: 3px solid transparent; border-radius: .55rem; padding: .35rem .1rem; cursor: pointer; font: 900 clamp(2.2rem, 10vw, 6.5rem)/1 system-ui, sans-serif; }
+button small { display: block; margin-top: .55rem; font-size: clamp(.95rem, 3.5vw, 2rem); line-height: 1.15; }
+.track { background: #ffdf45; color: #000; }
+.track:nth-child(2) { background: #fff; }
+.stop { font-size: clamp(1.5rem, 5.8vw, 3.75rem); background: #b41424; color: #fff; }
+.track:disabled { color: #e8e8e8; background: #292929; border-color: #888; cursor: default; }
+.stop:disabled { background: #54121b; color: #fff; cursor: default; }
+button[aria-pressed="true"] { border-color: #00d5ff; box-shadow: inset 0 0 0 3px #000; }
+button:focus-visible, iframe:focus-visible { outline: 4px solid #00d5ff; outline-offset: 2px; }
+iframe { display: block; width: 100%; height: 16rem; margin-top: .5rem; border: 2px solid #fff; border-radius: .55rem; }
+.missing { margin: .35rem 0 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
 </head>
 <body>
 <main>
 <h1>BSF 羅馬書</h1>
-<h2>第一課粵語錄音</h2>
-<button type="button" data-audio="12kFijnNwalL3opMpiwmdg-ATvc4SNso5" aria-pressed="false">成人班</button>
-<button type="button" data-audio="1ZvvCvty49sxMy9A9stVOnXTy0hNPldvr" aria-pressed="false">經文釋義</button>
-<p>用 iPad「語音控制」揀「成人班」或「經文釋義」。如果未開始播放，可以用 VoiceOver 搵播放器嘅「播放」控制。</p>
-<p id="status" role="status" aria-atomic="true"></p>
-<button type="button" id="stop" hidden>停止播放</button>
-<div id="player"></div>
+<p>揀錄音後，如果未開始播，撳下方播放器嘅 ▶。要停止就撳紅色掣。</p>
+<div class="sr-only" id="status" role="status" aria-atomic="true"></div>
+<section aria-label="第 1 課" id="lesson-1">
+<div class="row"><button type="button" class="track" aria-label="第 1 課 成人班" aria-pressed="false" data-audio="12kFijnNwalL3opMpiwmdg-ATvc4SNso5">1A<small>成人班</small></button><button type="button" class="track" aria-label="第 1 課 經文釋義" aria-pressed="false" data-audio="1ZvvCvty49sxMy9A9stVOnXTy0hNPldvr">1B<small>經文釋義</small></button><button type="button" class="stop" aria-label="停止第 1 課" disabled>停止</button></div>
+
+<div class="player"></div>
+</section>
+<section aria-label="第 2 課" id="lesson-2">
+<div class="row"><button type="button" class="track" aria-label="第 2 課 成人班" aria-pressed="false" data-audio="1EurdpEaHcU2GWp8j7SWGrN_H2hGOEehU">2A<small>成人班</small></button><button type="button" class="track" aria-label="第 2 課 經文釋義" aria-pressed="false" data-audio="1Pc0h_GxcYfv5wCmlUJoXak634aXP_zRF">2B<small>經文釋義</small></button><button type="button" class="stop" aria-label="停止第 2 課" disabled>停止</button></div>
+
+<div class="player"></div>
+</section>
+<section aria-label="第 3 課" id="lesson-3">
+<div class="row"><button type="button" class="track" aria-label="第 3 課 成人班" aria-pressed="false" data-audio="1BXH0bLslZNXzgqjUBGk2JpJuONCxn0mH">3A<small>成人班</small></button><button type="button" class="track" aria-label="第 3 課 經文釋義" aria-pressed="false" data-audio="1lFex7k1QPaXKe6NqabSlgReQIqDzgdw3">3B<small>經文釋義</small></button><button type="button" class="stop" aria-label="停止第 3 課" disabled>停止</button></div>
+
+<div class="player"></div>
+</section>
+<section aria-label="第 4 課" id="lesson-4">
+<div class="row"><button type="button" class="track" aria-label="第 4 課 成人班" aria-pressed="false" data-audio="17YaHlHm1DxFV6awzMzeVZzWuMjSiGW6b">4A<small>成人班</small></button><button type="button" class="track" aria-label="第 4 課 經文釋義" aria-pressed="false" data-audio="1eZccWmqVT9l3Ve9gCE6-EcTY8Tv-kMSb">4B<small>經文釋義</small></button><button type="button" class="stop" aria-label="停止第 4 課" disabled>停止</button></div>
+
+<div class="player"></div>
+</section>
+<section aria-label="第 5 課" id="lesson-5">
+<div class="row"><button type="button" class="track" aria-label="第 5 課 成人班" aria-pressed="false" data-audio="1OlilVgstE24kZ1T2EhXSOwYuNs5345GD">5A<small>成人班</small></button><button type="button" class="track" aria-label="第 5 課 經文釋義" aria-pressed="false" data-audio="1dFpgU1DNOTwWBMmiz8fhjU280BTI6JDd">5B<small>經文釋義</small></button><button type="button" class="stop" aria-label="停止第 5 課" disabled>停止</button></div>
+
+<div class="player"></div>
+</section>
+<section aria-label="第 6 課" id="lesson-6">
+<div class="row"><button type="button" class="track" aria-label="第 6 課 成人班" aria-pressed="false" data-audio="1wurw3VJxQ9u40sd7llHxo0auz3Q--jm8">6A<small>成人班</small></button><button type="button" class="track" aria-label="第 6 課 經文釋義" aria-pressed="false" data-audio="1J1pc_Rfyaj8UGmyphXcpyEEZgbA2EuA6">6B<small>經文釋義</small></button><button type="button" class="stop" aria-label="停止第 6 課" disabled>停止</button></div>
+
+<div class="player"></div>
+</section>
+<section aria-label="第 7 課" id="lesson-7">
+<div class="row"><button type="button" class="track" aria-label="第 7 課 成人班" aria-pressed="false" data-audio="1cwoLHX9bDGFfkf0zIX_tq49cEzjMdxVf">7A<small>成人班</small></button><button type="button" class="track" aria-label="第 7 課 經文釋義" aria-pressed="false" data-audio="1MjBXnLISclX0WIDr-M0XGG0j_u-bby1Q">7B<small>經文釋義</small></button><button type="button" class="stop" aria-label="停止第 7 課" disabled>停止</button></div>
+
+<div class="player"></div>
+</section>
+<section aria-label="第 8 課" id="lesson-8">
+<div class="row"><button type="button" class="track" aria-label="第 8 課 成人班" aria-pressed="false" data-audio="1EAvMFfMT8ejyyAz8Lhb7TM5laGBLfCeQ">8A<small>成人班</small></button><button type="button" class="track" aria-label="第 8 課 經文釋義" aria-pressed="false" data-audio="17gI1Zd0S5O6YVMZBlYjKtF9oyB5Aqfvp">8B<small>經文釋義</small></button><button type="button" class="stop" aria-label="停止第 8 課" disabled>停止</button></div>
+
+<div class="player"></div>
+</section>
+<section aria-label="第 9 課" id="lesson-9">
+<div class="row"><button type="button" class="track" aria-label="第 9 課 成人班" aria-pressed="false" data-audio="1Kgwp92MJQSK-_3ZewUzU8Ci8TNCZ3AfW">9A<small>成人班</small></button><button type="button" class="track" aria-label="第 9 課 經文釋義" aria-pressed="false" data-audio="16ocGbIiKqcH4Jpy4h60TPfSYG3ZoG6Lk">9B<small>經文釋義</small></button><button type="button" class="stop" aria-label="停止第 9 課" disabled>停止</button></div>
+
+<div class="player"></div>
+</section>
+<section aria-label="第 10 課" id="lesson-10">
+<div class="row"><button type="button" class="track" aria-label="第 10 課 成人班" aria-pressed="false" data-audio="1xwzGc103XpYwPPqG4NMnC1LbPLSphNBJ">10A<small>成人班</small></button><button type="button" class="track" aria-label="第 10 課 經文釋義" aria-pressed="false" data-audio="1F_ZGp4USsBuqikwLQARwhYksVPRHGCaC">10B<small>經文釋義</small></button><button type="button" class="stop" aria-label="停止第 10 課" disabled>停止</button></div>
+
+<div class="player"></div>
+</section>
+<section aria-label="第 11 課" id="lesson-11">
+<div class="row"><button type="button" class="track" aria-label="第 11 課 成人班" aria-pressed="false" data-audio="1LhRcwIt5O7WnNqcYYk-wanEHMNzcsexX">11A<small>成人班</small></button><button type="button" class="track" aria-label="第 11 課 經文釋義" aria-pressed="false" data-audio="1bTmuufq1BoqyJMdlFUuNcDB2uBr71ndh">11B<small>經文釋義</small></button><button type="button" class="stop" aria-label="停止第 11 課" disabled>停止</button></div>
+
+<div class="player"></div>
+</section>
+<section aria-label="第 12 課" id="lesson-12">
+<div class="row"><button type="button" class="track" aria-label="第 12 課 成人班" aria-pressed="false" data-audio="1RRpEFyLA7YbWBDUssmazeBWvBhTA99cX">12A<small>成人班</small></button><button type="button" class="track" aria-label="第 12 課 經文釋義" aria-pressed="false" data-audio="1jnzKy26e5pyGZDmjNJAmpFjkplIyQQs9">12B<small>經文釋義</small></button><button type="button" class="stop" aria-label="停止第 12 課" disabled>停止</button></div>
+
+<div class="player"></div>
+</section>
+<section aria-label="第 13 課" id="lesson-13">
+<div class="row"><button type="button" class="track" aria-label="第 13 課 成人班" aria-pressed="false" disabled>13A<small>成人班</small></button><button type="button" class="track" aria-label="第 13 課 經文釋義" aria-pressed="false" disabled>13B<small>經文釋義</small></button><button type="button" class="stop" aria-label="停止第 13 課" disabled>停止</button></div>
+<p class="missing">錄音待接駁</p>
+<div class="player"></div>
+</section>
+<section aria-label="第 14 課" id="lesson-14">
+<div class="row"><button type="button" class="track" aria-label="第 14 課 成人班" aria-pressed="false" disabled>14A<small>成人班</small></button><button type="button" class="track" aria-label="第 14 課 經文釋義" aria-pressed="false" disabled>14B<small>經文釋義</small></button><button type="button" class="stop" aria-label="停止第 14 課" disabled>停止</button></div>
+<p class="missing">錄音待接駁</p>
+<div class="player"></div>
+</section>
+<section aria-label="第 15 課" id="lesson-15">
+<div class="row"><button type="button" class="track" aria-label="第 15 課 成人班" aria-pressed="false" disabled>15A<small>成人班</small></button><button type="button" class="track" aria-label="第 15 課 經文釋義" aria-pressed="false" disabled>15B<small>經文釋義</small></button><button type="button" class="stop" aria-label="停止第 15 課" disabled>停止</button></div>
+<p class="missing">錄音待接駁</p>
+<div class="player"></div>
+</section>
+<section aria-label="第 16 課" id="lesson-16">
+<div class="row"><button type="button" class="track" aria-label="第 16 課 成人班" aria-pressed="false" disabled>16A<small>成人班</small></button><button type="button" class="track" aria-label="第 16 課 經文釋義" aria-pressed="false" disabled>16B<small>經文釋義</small></button><button type="button" class="stop" aria-label="停止第 16 課" disabled>停止</button></div>
+<p class="missing">錄音待接駁</p>
+<div class="player"></div>
+</section>
+<section aria-label="第 17 課" id="lesson-17">
+<div class="row"><button type="button" class="track" aria-label="第 17 課 成人班" aria-pressed="false" disabled>17A<small>成人班</small></button><button type="button" class="track" aria-label="第 17 課 經文釋義" aria-pressed="false" disabled>17B<small>經文釋義</small></button><button type="button" class="stop" aria-label="停止第 17 課" disabled>停止</button></div>
+<p class="missing">錄音待接駁</p>
+<div class="player"></div>
+</section>
+<section aria-label="第 18 課" id="lesson-18">
+<div class="row"><button type="button" class="track" aria-label="第 18 課 成人班" aria-pressed="false" disabled>18A<small>成人班</small></button><button type="button" class="track" aria-label="第 18 課 經文釋義" aria-pressed="false" disabled>18B<small>經文釋義</small></button><button type="button" class="stop" aria-label="停止第 18 課" disabled>停止</button></div>
+<p class="missing">錄音待接駁</p>
+<div class="player"></div>
+</section>
+<section aria-label="第 19 課" id="lesson-19">
+<div class="row"><button type="button" class="track" aria-label="第 19 課 成人班" aria-pressed="false" disabled>19A<small>成人班</small></button><button type="button" class="track" aria-label="第 19 課 經文釋義" aria-pressed="false" disabled>19B<small>經文釋義</small></button><button type="button" class="stop" aria-label="停止第 19 課" disabled>停止</button></div>
+<p class="missing">錄音待接駁</p>
+<div class="player"></div>
+</section>
+<section aria-label="第 20 課" id="lesson-20">
+<div class="row"><button type="button" class="track" aria-label="第 20 課 成人班" aria-pressed="false" disabled>20A<small>成人班</small></button><button type="button" class="track" aria-label="第 20 課 經文釋義" aria-pressed="false" disabled>20B<small>經文釋義</small></button><button type="button" class="stop" aria-label="停止第 20 課" disabled>停止</button></div>
+<p class="missing">錄音待接駁</p>
+<div class="player"></div>
+</section>
+<section aria-label="第 21 課" id="lesson-21">
+<div class="row"><button type="button" class="track" aria-label="第 21 課 成人班" aria-pressed="false" disabled>21A<small>成人班</small></button><button type="button" class="track" aria-label="第 21 課 經文釋義" aria-pressed="false" disabled>21B<small>經文釋義</small></button><button type="button" class="stop" aria-label="停止第 21 課" disabled>停止</button></div>
+<p class="missing">錄音待接駁</p>
+<div class="player"></div>
+</section>
+<section aria-label="第 22 課" id="lesson-22">
+<div class="row"><button type="button" class="track" aria-label="第 22 課 成人班" aria-pressed="false" disabled>22A<small>成人班</small></button><button type="button" class="track" aria-label="第 22 課 經文釋義" aria-pressed="false" disabled>22B<small>經文釋義</small></button><button type="button" class="stop" aria-label="停止第 22 課" disabled>停止</button></div>
+<p class="missing">錄音待接駁</p>
+<div class="player"></div>
+</section>
+<section aria-label="第 23 課" id="lesson-23">
+<div class="row"><button type="button" class="track" aria-label="第 23 課 成人班" aria-pressed="false" disabled>23A<small>成人班</small></button><button type="button" class="track" aria-label="第 23 課 經文釋義" aria-pressed="false" disabled>23B<small>經文釋義</small></button><button type="button" class="stop" aria-label="停止第 23 課" disabled>停止</button></div>
+<p class="missing">錄音待接駁</p>
+<div class="player"></div>
+</section>
+<section aria-label="第 24 課" id="lesson-24">
+<div class="row"><button type="button" class="track" aria-label="第 24 課 成人班" aria-pressed="false" disabled>24A<small>成人班</small></button><button type="button" class="track" aria-label="第 24 課 經文釋義" aria-pressed="false" disabled>24B<small>經文釋義</small></button><button type="button" class="stop" aria-label="停止第 24 課" disabled>停止</button></div>
+<p class="missing">錄音待接駁</p>
+<div class="player"></div>
+</section>
+<section aria-label="第 25 課" id="lesson-25">
+<div class="row"><button type="button" class="track" aria-label="第 25 課 成人班" aria-pressed="false" disabled>25A<small>成人班</small></button><button type="button" class="track" aria-label="第 25 課 經文釋義" aria-pressed="false" disabled>25B<small>經文釋義</small></button><button type="button" class="stop" aria-label="停止第 25 課" disabled>停止</button></div>
+<p class="missing">錄音待接駁</p>
+<div class="player"></div>
+</section>
+<section aria-label="第 26 課" id="lesson-26">
+<div class="row"><button type="button" class="track" aria-label="第 26 課 成人班" aria-pressed="false" disabled>26A<small>成人班</small></button><button type="button" class="track" aria-label="第 26 課 經文釋義" aria-pressed="false" disabled>26B<small>經文釋義</small></button><button type="button" class="stop" aria-label="停止第 26 課" disabled>停止</button></div>
+<p class="missing">錄音待接駁</p>
+<div class="player"></div>
+</section>
+<section aria-label="第 27 課" id="lesson-27">
+<div class="row"><button type="button" class="track" aria-label="第 27 課 成人班" aria-pressed="false" disabled>27A<small>成人班</small></button><button type="button" class="track" aria-label="第 27 課 經文釋義" aria-pressed="false" disabled>27B<small>經文釋義</small></button><button type="button" class="stop" aria-label="停止第 27 課" disabled>停止</button></div>
+<p class="missing">錄音待接駁</p>
+<div class="player"></div>
+</section>
+<section aria-label="第 28 課" id="lesson-28">
+<div class="row"><button type="button" class="track" aria-label="第 28 課 成人班" aria-pressed="false" disabled>28A<small>成人班</small></button><button type="button" class="track" aria-label="第 28 課 經文釋義" aria-pressed="false" disabled>28B<small>經文釋義</small></button><button type="button" class="stop" aria-label="停止第 28 課" disabled>停止</button></div>
+<p class="missing">錄音待接駁</p>
+<div class="player"></div>
+</section>
+<section aria-label="第 29 課" id="lesson-29">
+<div class="row"><button type="button" class="track" aria-label="第 29 課 成人班" aria-pressed="false" disabled>29A<small>成人班</small></button><button type="button" class="track" aria-label="第 29 課 經文釋義" aria-pressed="false" disabled>29B<small>經文釋義</small></button><button type="button" class="stop" aria-label="停止第 29 課" disabled>停止</button></div>
+<p class="missing">錄音待接駁</p>
+<div class="player"></div>
+</section>
+<section aria-label="第 30 課" id="lesson-30">
+<div class="row"><button type="button" class="track" aria-label="第 30 課 成人班" aria-pressed="false" disabled>30A<small>成人班</small></button><button type="button" class="track" aria-label="第 30 課 經文釋義" aria-pressed="false" disabled>30B<small>經文釋義</small></button><button type="button" class="stop" aria-label="停止第 30 課" disabled>停止</button></div>
+<p class="missing">錄音待接駁 · 30B 未提供</p>
+<div class="player"></div>
+</section>
 </main>
 <script>
-const tracks = [...document.querySelectorAll('[data-audio]')];
-const player = document.querySelector('#player');
+const main = document.querySelector('main');
 const status = document.querySelector('#status');
-const stop = document.querySelector('#stop');
-let selected;
+let current;
 
-for (const track of tracks) {
-    track.addEventListener('click', () => {
-        if (selected === track) return;
-        selected?.setAttribute('aria-pressed', 'false');
-        selected = track;
-        track.setAttribute('aria-pressed', 'true');
-        const frame = document.createElement('iframe');
-        frame.title = '第一課' + track.textContent + '播放器';
-        frame.allow = 'autoplay';
-        frame.src = 'https://drive.google.com/file/d/' + track.dataset.audio + '/preview';
-        player.replaceChildren(frame);
-        stop.hidden = false;
-        status.textContent = '已選擇' + track.textContent + '。';
-    });
+function stopPlayback() {
+    if (!current) return;
+    current.section.querySelector('.player').replaceChildren();
+    current.button.setAttribute('aria-pressed', 'false');
+    current.section.querySelector('.stop').disabled = true;
+    current = undefined;
 }
 
-stop.addEventListener('click', () => {
-    player.replaceChildren();
-    selected?.setAttribute('aria-pressed', 'false');
-    selected?.focus();
-    selected = undefined;
-    stop.hidden = true;
-    status.textContent = '已停止播放。';
+main.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button || button.disabled) return;
+    if (button.classList.contains('stop')) {
+        const previous = current?.button;
+        stopPlayback();
+        previous?.focus();
+        status.textContent = '已停止播放。';
+        return;
+    }
+    if (!button.dataset.audio || current?.button === button) return;
+    stopPlayback();
+    const section = button.closest('section');
+    const frame = document.createElement('iframe');
+    frame.title = button.getAttribute('aria-label') + '播放器';
+    frame.allow = 'autoplay';
+    frame.src = 'https://drive.google.com/file/d/' + button.dataset.audio + '/preview';
+    section.querySelector('.player').append(frame);
+    button.setAttribute('aria-pressed', 'true');
+    section.querySelector('.stop').disabled = false;
+    current = { section, button };
+    status.textContent = '已選擇' + button.getAttribute('aria-label') + '。';
 });
 </script>
 </body>
