@@ -32,7 +32,7 @@ iframe { display: block; width: 100%; height: 16rem; margin-top: .5rem; border: 
 <body>
 <main>
 <h1>BSF 羅馬書</h1>
-<p>撳 A 或 B 播放。要停止就撳紅色掣。</p>
+<p>撳 A 或 B 揀錄音。要停止就撳紅色掣。</p>
 <div class="sr-only" id="status" role="status" aria-atomic="true"></div>
 <section aria-label="第 1 課" id="lesson-1">
 <div class="row"><button type="button" class="track" aria-label="第 1 課 成人班" aria-pressed="false" data-audio="12kFijnNwalL3opMpiwmdg-ATvc4SNso5">1A<small>成人班</small></button><button type="button" class="track" aria-label="第 1 課 經文釋義" aria-pressed="false" data-audio="1ZvvCvty49sxMy9A9stVOnXTy0hNPldvr">1B<small>經文釋義</small></button><button type="button" class="stop" aria-label="停止第 1 課" disabled>停止</button></div>
@@ -229,31 +229,25 @@ main.addEventListener('click', event => {
         message.textContent = '載入錄音…';
         audio.play().catch(error => {
             if (current?.audio !== audio) return;
-            message.textContent = error.name === 'NotAllowedError'
-                ? '請撳下方大掣播放。' : '暫時未能直接播放，可以再試或開啟備用播放器。';
-            const retry = document.createElement('button');
-            retry.type = 'button';
-            retry.className = 'retry';
-            retry.textContent = '播放錄音';
-            retry.addEventListener('click', event => {
-                event.stopPropagation();
-                retry.remove();
-                backup.remove();
-                if (audio.error) audio.load();
-                start();
-            }, { once: true });
-            const backup = document.createElement('button');
-            backup.type = 'button';
-            backup.className = 'retry';
-            backup.textContent = '備用播放器';
-            backup.addEventListener('click', event => {
-                event.stopPropagation();
-                const frame = document.createElement('iframe');
-                frame.title = button.getAttribute('aria-label') + '備用播放器';
-                frame.src = 'https://drive.google.com/file/d/' + button.dataset.audio + '/preview';
-                slot.replaceChildren(frame);
-            }, { once: true });
-            slot.append(retry, backup);
+            if (error.name === 'NotAllowedError') {
+                message.textContent = '請撳下方大掣播放。';
+                const retry = document.createElement('button');
+                retry.type = 'button';
+                retry.className = 'retry';
+                retry.textContent = '播放錄音';
+                retry.addEventListener('click', event => {
+                    event.stopPropagation();
+                    retry.remove();
+                    start();
+                }, { once: true });
+                slot.append(retry);
+                return;
+            }
+            message.textContent = '請撳下面播放器嘅 ▶。';
+            const frame = document.createElement('iframe');
+            frame.title = button.getAttribute('aria-label') + '播放器';
+            frame.src = 'https://drive.google.com/file/d/' + button.dataset.audio + '/preview';
+            slot.replaceChildren(message, frame);
         });
     };
     audio.addEventListener('playing', () => {
