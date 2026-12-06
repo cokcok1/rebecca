@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BSF 羅馬書 · 粵語錄音</title>
+<link rel="preconnect" href="https://drive.google.com">
 <style>
 * { box-sizing: border-box; }
 :root { color-scheme: dark; font-family: system-ui, sans-serif; color: white; background: #000; }
@@ -23,7 +24,6 @@ button small { display: block; margin-top: .55rem; font-size: clamp(.95rem, 3.5v
 button[aria-pressed="true"] { border-color: #00d5ff; box-shadow: inset 0 0 0 3px #000; }
 button:focus-visible, iframe:focus-visible { outline: 4px solid #00d5ff; outline-offset: 2px; }
 .playback-state { margin: .6rem 0; }
-.retry { width: 100%; min-height: 4rem; font-size: clamp(1.5rem, 5vw, 3rem); background: #ffdf45; color: #000; }
 .drive-player { position: relative; width: min(100%, 13.75rem); height: 13.75rem; margin: .5rem 0 0; overflow: hidden; border: 3px solid white; border-radius: .75rem; background: #252727; }
 .drive-player iframe { position: absolute; top: -3.75rem; left: -3.75rem; display: block; width: 16rem; height: 11rem; border: 0; transform: scale(3); transform-origin: top left; }
 .missing { margin: .35rem 0 0; }
@@ -193,9 +193,6 @@ let current;
 
 function stopPlayback() {
     if (!current) return;
-    current.audio.pause();
-    current.audio.removeAttribute('src');
-    current.audio.load();
     current.section.querySelector('.player').replaceChildren();
     current.button.setAttribute('aria-pressed', 'false');
     current.section.querySelector('.stop').disabled = true;
@@ -214,56 +211,24 @@ main.addEventListener('click', event => {
     }
     if (!button.dataset.audio || current?.button === button) return;
     stopPlayback();
+
     const section = button.closest('section');
-    const audio = document.createElement('audio');
-    audio.preload = 'none';
-    audio.src = 'https://drive.usercontent.google.com/download?export=download&confirm=t&id=' + button.dataset.audio;
+    const label = button.getAttribute('aria-label');
+    const frame = document.createElement('iframe');
+    frame.title = label + '播放器';
+    frame.src = 'https://drive.google.com/file/d/' + button.dataset.audio + '/preview';
+
+    const viewport = document.createElement('div');
+    viewport.className = 'drive-player';
+    viewport.append(frame);
     const message = document.createElement('p');
     message.className = 'playback-state';
-    message.textContent = '載入錄音…';
-    const slot = section.querySelector('.player');
-    slot.replaceChildren(audio, message);
+    message.textContent = '見到 ▶ 就撳一下播放，再撳可暫停。';
+    section.querySelector('.player').replaceChildren(message, viewport);
     button.setAttribute('aria-pressed', 'true');
     section.querySelector('.stop').disabled = false;
-    current = { section, button, audio };
-    const start = () => {
-        message.textContent = '載入錄音…';
-        audio.play().catch(error => {
-            if (current?.audio !== audio) return;
-            if (error.name === 'NotAllowedError') {
-                message.textContent = '請撳下方大掣播放。';
-                const retry = document.createElement('button');
-                retry.type = 'button';
-                retry.className = 'retry';
-                retry.textContent = '播放錄音';
-                retry.addEventListener('click', event => {
-                    event.stopPropagation();
-                    retry.remove();
-                    start();
-                }, { once: true });
-                slot.append(retry);
-                return;
-            }
-            message.textContent = '撳 ▶ 播放，再撳可暫停。';
-            const frame = document.createElement('iframe');
-            frame.title = button.getAttribute('aria-label') + '播放器';
-            frame.src = 'https://drive.google.com/file/d/' + button.dataset.audio + '/preview';
-            const viewport = document.createElement('div');
-            viewport.className = 'drive-player';
-            viewport.append(frame);
-            slot.replaceChildren(message, viewport);
-        });
-    };
-    audio.addEventListener('playing', () => {
-        message.textContent = '播放中';
-        status.textContent = '正在播放' + button.getAttribute('aria-label') + '。';
-    });
-    audio.addEventListener('ended', () => {
-        if (current?.audio !== audio) return;
-        stopPlayback();
-        status.textContent = '播放完畢。';
-    });
-    start();
+    current = { section, button };
+    status.textContent = '正在開啟' + label + '嘅播放器。';
 });
 </script>
 </body>
