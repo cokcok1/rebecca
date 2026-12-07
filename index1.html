@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BSF 羅馬書 · YouTube 試播</title>
+<style>
+:root { color-scheme: dark; background: #000; color: #fff; font: 1.3rem/1.6 system-ui, sans-serif; }
+body { margin: 0; }
+main { max-width: 42rem; margin: auto; padding: 1rem; }
+a, button, input { box-sizing: border-box; font: inherit; }
+input { width: 100%; padding: .6rem; }
+button, #play { display: block; width: 100%; margin: .7rem 0; padding: .8rem; border-radius: .5rem; }
+#play { background: #ffdf45; color: #000; text-align: center; font-weight: 900; font-size: clamp(2rem, 7vw, 3.75rem); }
+:focus-visible { outline: 4px solid #00d5ff; outline-offset: 3px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+<h1>BSF 羅馬書</h1>
+<a id="play" hidden>▶ 1A 成人班<br>用 YouTube 開啟</a>
+<form id="setup">
+<label for="video">第 1 課成人班 YouTube 連結</label>
+<input id="video" type="url" inputmode="url" placeholder="https://youtu.be/…" required>
+<button>儲存連結</button>
+</form>
+<p id="status" role="status"></p>
+</main>
+<script>
+const button = document.querySelector('#play');
+const form = document.querySelector('#setup');
+const input = document.querySelector('#video');
+const status = document.querySelector('#status');
+const idPattern = /^[A-Za-z0-9_-]{11}$/;
+
+function videoId(value) {
+    try {
+        const url = new URL(value);
+        if (url.protocol !== 'https:') return null;
+        if (url.hostname === 'youtu.be') return url.pathname.split('/')[1];
+        if (['youtube.com', 'www.youtube.com', 'm.youtube.com'].includes(url.hostname) && url.pathname === '/watch') {
+            return url.searchParams.get('v');
+        }
+    } catch {}
+    return null;
+}
+
+function showVideo(id) {
+    button.href = 'https://www.youtube.com/watch?v=' + id;
+    button.hidden = false;
+    form.hidden = true;
+}
+let saved;
+try { saved = localStorage.getItem('rebecca-youtube-1a'); } catch {}
+const initial = new URLSearchParams(location.search).get('video') || saved;
+if (idPattern.test(initial || '')) showVideo(initial);
+else status.textContent = '等第 1 課影片上載後，貼上連結就可以試播。';
+
+form.addEventListener('submit', event => {
+    event.preventDefault();
+    const id = videoId(input.value.trim());
+    if (!idPattern.test(id || '')) {
+        status.textContent = '請貼上有效嘅 YouTube 影片連結。';
+        return;
+    }
+    try { localStorage.setItem('rebecca-youtube-1a', id); } catch {}
+    const url = new URL(location.href);
+    url.searchParams.set('video', id);
+    history.replaceState(null, '', url);
+    showVideo(id);
+    status.textContent = '連結已設定。';
+    button.focus();
+});
+</script>
+</body>
+</html>
