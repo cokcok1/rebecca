@@ -28,6 +28,8 @@ button:focus-visible, iframe:focus-visible { outline: 4px solid #00d5ff; outline
 .drive-player iframe { position: absolute; top: -3.75rem; left: -3.75rem; display: block; width: 16rem; height: 11rem; border: 0; transform: scale(3); transform-origin: top left; }
 .missing { margin: .35rem 0 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.drive-link { display: inline-flex; align-items: center; justify-content: center; min-height: 4.5rem; padding: .65rem 1rem; margin-top: .65rem; border-radius: .65rem; background: #ffdf45; color: #000; font-size: clamp(1.4rem, 5vw, 2.5rem); font-weight: 800; text-decoration: underline; }
+.drive-link:focus-visible { outline: 4px solid #00d5ff; outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -224,7 +226,14 @@ main.addEventListener('click', event => {
     const message = document.createElement('p');
     message.className = 'playback-state';
     message.textContent = '見到 ▶ 就撳一下播放，再撳可暫停。';
-    section.querySelector('.player').replaceChildren(message, viewport);
+    const driveLink = document.createElement('a');
+    driveLink.className = 'drive-link';
+    driveLink.href = 'https://drive.google.com/file/d/' + button.dataset.audio + '/view';
+    driveLink.target = '_blank';
+    driveLink.rel = 'noopener';
+    driveLink.textContent = '用 Google Drive 開啟';
+    driveLink.setAttribute('aria-label', driveLink.textContent + '，' + label + '（新視窗）');
+    section.querySelector('.player').replaceChildren(driveLink, message, viewport);
     button.setAttribute('aria-pressed', 'true');
     section.querySelector('.stop').disabled = false;
     current = { section, button };
