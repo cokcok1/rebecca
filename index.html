@@ -6,7 +6,7 @@
 <style>
 body{background:black;color:white;font:bold clamp(21px,3vw,42px) system-ui;margin:2vw}h1{font-size:8vw;margin:.3em 0}button,select,summary{font:inherit;padding:.6em;border:none;border-radius:.4em;background:#65e5ff;color:black}section{display:grid;grid-template-columns:1fr 1fr .84fr;gap:1.5vw;padding:2vw 0;border-top:3px solid #888}section button{padding:2vw 0;background:#ffe248;font:900 10vw Arial;min-height:23vw}section button+button{background:white}section button:last-child{background:#b31125;color:white;font-size:6vw}small{display:block;font:bold 3.7vw system-ui}button:disabled{background:#333;color:#ddd}button:focus-visible,.active{outline:6px solid cyan;outline-offset:-6px}aside{position:sticky;top:0;background:black;padding:.4em 0;color:#ffe248}details{margin-bottom:.6em}p{overflow-wrap:anywhere}
 </style><h1>BSF羅馬書</h1><details id=settings open><summary>匯入錄音 · <span id=count>0</span> 首</summary>
-<p>我的 iPad → Romans → 選取多個 MP3。相同課別會更新錄音。</p><button id=pick>選擇 MP3</button><input hidden multiple type=file id=files accept=".mp3,audio/mpeg"><p id=info role=status></p><div id=manual></div></details>
+<p>從主畫面開啟後，到「我的 iPad → Romans」選取 MP3。相同課別會更新錄音。</p><button id=pick>選擇 MP3</button><input hidden multiple type=file id=files accept=".mp3,audio/mpeg"><p id=info role=status></p><div id=manual></div></details>
 <div id=offline>準備離線網頁中…</div><aside role=status id=msg>撳 A 或 B 播放</aside><main></main>
 <script>
 const $=id=>document.getElementById(id), tracks=new Map(),buttons={},audio=new Audio()
