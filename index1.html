@@ -1,77 +1,48 @@
-<!doctype html>
-<html lang="zh-Hant-HK">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BSF 羅馬書 · YouTube 試播</title>
+<!doctype html><html lang="zh-HK"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=apple-mobile-web-app-capable content=yes><title>羅馬書</title>
 <style>
-:root { color-scheme: dark; background: #000; color: #fff; font: 1.3rem/1.6 system-ui, sans-serif; }
-body { margin: 0; }
-main { max-width: 42rem; margin: auto; padding: 1rem; }
-a, button, input { box-sizing: border-box; font: inherit; }
-input { width: 100%; padding: .6rem; }
-button, #play { display: block; width: 100%; margin: .7rem 0; padding: .8rem; border-radius: .5rem; }
-#play { background: #ffdf45; color: #000; text-align: center; font-weight: 900; font-size: clamp(2rem, 7vw, 3.75rem); }
-:focus-visible { outline: 4px solid #00d5ff; outline-offset: 3px; }
-[hidden] { display: none !important; }
-</style>
-</head>
-<body>
-<main>
-<h1>BSF 羅馬書</h1>
-<a id="play" hidden>▶ 1A 成人班<br>用 YouTube 開啟</a>
-<form id="setup">
-<label for="video">第 1 課成人班 YouTube 連結</label>
-<input id="video" type="url" inputmode="url" placeholder="https://youtu.be/…" required>
-<button>儲存連結</button>
-</form>
-<p id="status" role="status"></p>
-</main>
+body{background:black;color:white;font:bold clamp(21px,3vw,42px) system-ui;margin:2vw}h1{font-size:8vw;margin:.3em 0}button,select,summary{font:inherit;padding:.6em;border:none;border-radius:.4em;background:#65e5ff;color:black}section{display:grid;grid-template-columns:1fr 1fr .84fr;gap:1.5vw;padding:2vw 0;border-top:3px solid #888}section button{padding:2vw 0;background:#ffe248;font:900 10vw Arial;min-height:23vw}section button+button{background:white}section button:last-child{background:#b31125;color:white;font-size:6vw}small{display:block;font:bold 3.7vw system-ui}button:disabled{background:#333;color:#ddd}button:focus-visible,.active{outline:6px solid cyan;outline-offset:-6px}aside{position:sticky;top:0;background:black;padding:.4em 0;color:#ffe248}details{margin-bottom:.6em}p{overflow-wrap:anywhere}
+</style><h1>BSF 羅馬書</h1><details id=settings open><summary>匯入錄音 · <span id=count>0</span> 首</summary>
+<p>我的 iPad → Romans → 選取多個 MP3。相同課別會更新錄音。</p><button id=pick>選擇 MP3</button><input hidden multiple type=file id=files accept=".mp3,audio/mpeg"><p id=info role=status></p><div id=manual></div></details>
+<div id=offline>準備離線網頁中…</div><aside role=status id=msg>撳 A 或 B 播放</aside><main></main>
 <script>
-const button = document.querySelector('#play');
-const form = document.querySelector('#setup');
-const input = document.querySelector('#video');
-const status = document.querySelector('#status');
-const idPattern = /^[A-Za-z0-9_-]{11}$/;
-
-function videoId(value) {
-    try {
-        const url = new URL(value);
-        if (url.protocol !== 'https:') return null;
-        if (url.hostname === 'youtu.be') return url.pathname.split('/')[1];
-        if (['youtube.com', 'www.youtube.com', 'm.youtube.com'].includes(url.hostname) && url.pathname === '/watch') {
-            return url.searchParams.get('v');
-        }
-    } catch {}
-    return null;
-}
-
-function showVideo(id) {
-    button.href = 'https://www.youtube.com/watch?v=' + id;
-    button.hidden = false;
-    form.hidden = true;
-}
-let saved;
-try { saved = localStorage.getItem('rebecca-youtube-1a'); } catch {}
-const initial = new URLSearchParams(location.search).get('video') || saved;
-if (idPattern.test(initial || '')) showVideo(initial);
-else status.textContent = '等第 1 課影片上載後，貼上連結就可以試播。';
-
-form.addEventListener('submit', event => {
-    event.preventDefault();
-    const id = videoId(input.value.trim());
-    if (!idPattern.test(id || '')) {
-        status.textContent = '請貼上有效嘅 YouTube 影片連結。';
-        return;
-    }
-    try { localStorage.setItem('rebecca-youtube-1a', id); } catch {}
-    const url = new URL(location.href);
-    url.searchParams.set('video', id);
-    history.replaceState(null, '', url);
-    showVideo(id);
-    status.textContent = '連結已設定。';
-    button.focus();
-});
-</script>
-</body>
-</html>
+const $=id=>document.getElementById(id), tracks=new Map(),buttons={},audio=new Audio()
+let current='',url
+function identify(name){
+let m=name.normalize('NFKC').match(/^(?:第|L(?:esson)?[\s_-]*)?0*(\d{1,2})(?!\d)/i)
+if(!m||+m[1]<1||+m[1]>30)return ''
+let type=/釋義|释义|notes/i.test(name)?'B':/成人班|questions/i.test(name)?'A':name.slice(m[0].length).match(/^[-_ ]*([AB])\b/i)?.[1].toUpperCase()
+return type?Number(m[1])+type:''}
+function save(){if(current&&audio.currentTime) localStorage['romans-'+current]=audio.currentTime}
+function stop(){save();audio.pause();audio.removeAttribute('src');audio.load();if(url)URL.revokeObjectURL(url);if(current)buttons[current].classList.remove('active');current='';$('msg').textContent='已停止'}
+function play(k){stop();current=k;buttons[k].classList.add('active');$('msg').textContent=k+' 載入中';audio.src=url=URL.createObjectURL(tracks.get(k));audio.currentTime=Number(localStorage['romans-'+k])||0;audio.play().catch(()=>{if(current===k)$('msg').textContent=k+' 播放失敗，請重新匯入'})}
+audio.onplaying=()=> $('msg').textContent='播放中 '+current
+audio.onended=()=>{let k=current;stop();localStorage.removeItem('romans-'+k);$('msg').textContent=k+' 播放完畢'}
+audio.ontimeupdate=save;window.addEventListener('pagehide',save)
+for(let i=1;i<=30;i++){
+let row=document.createElement('section')
+for(let t of ['A','B','停止']){
+let b=document.createElement('button'),k=i+t
+if(t==='停止'){b.textContent=t;b.onclick=stop}
+else{buttons[k]=b;b.disabled=true;b.innerHTML=k+'<small>'+(t==='A'?'成人班':'經文釋義')+'</small>';b.onclick=()=>play(k)}
+row.append(b)}
+document.querySelector('main').append(row)}
+function show(k,f){tracks.set(k,f);buttons[k].disabled=false;$('count').textContent=tracks.size}
+let req=indexedDB.open('rebecca-romans',1),db
+$('pick').disabled=true
+req.onupgradeneeded=()=>req.result.createObjectStore('audio')
+req.onerror=()=>$('info').textContent='無法開啟本機儲存空間'
+req.onsuccess=()=>{db=req.result;let q=db.transaction('audio').objectStore('audio').openCursor();q.onsuccess=()=>{let c=q.result;if(c){show(c.key,c.value);c.continue()}else{$('pick').disabled=false;if(tracks.size)$('settings').open=false}}}
+function put(k,f){return new Promise((ok,no)=>{let tx=db.transaction('audio','readwrite');tx.oncomplete=()=>{show(k,f);localStorage.removeItem('romans-'+k);ok()};tx.onabort=no;tx.objectStore('audio').put(f.slice(0,f.size,'audio/mpeg'),k)})}
+$('pick').onclick=()=>$('files').click()
+$('files').onchange=async e=>{
+let list=[...e.target.files],n=0,seen=new Set();e.target.value='';$('pick').disabled=true;stop()
+try{for(let f of list){
+if(!f.size||!(/\.mp3$/i.test(f.name)))continue
+let k=identify(f.name)
+if(k&&!seen.has(k)){seen.add(k);await put(k,f);$('info').textContent='已匯入 '+ ++n+' 首';continue}
+let p=document.createElement('p'),s=document.createElement('select'),b=document.createElement('button');p.textContent=f.name+' ';s.add(new Option('揀課別',''));for(let key in buttons)s.add(new Option(key,key));b.textContent='配對';b.onclick=async()=>{if(s.value&&(!tracks.has(s.value)||confirm('更新 '+s.value+'？'))){try{await put(s.value,f);p.remove()}catch{$('info').textContent='儲存失敗，請檢查空間'}}};p.append(s,b);$('manual').append(p)}
+$('info').textContent='已匯入 '+n+' 首。'+($('manual').children.length?'請配對以下檔案。':'可以播放。')
+}catch{$('info').textContent='匯入中斷，請檢查剩餘空間再試。'}finally{$('pick').disabled=false}}
+async function offline(){try{let reg=await navigator.serviceWorker.register('./romans-worker.js',{scope:'./index1.html'});await navigator.serviceWorker.ready;if(!await caches.match(new URL('index1.html',location.href).href))throw Error();$('offline').textContent='離線網頁已就緒'}catch{$('offline').textContent='未能啟用離線網頁，請連網重開'}}
+offline()
+</script></html>
