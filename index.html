@@ -7,7 +7,7 @@
 body{background:black;color:white;font:bold clamp(21px,3vw,42px) system-ui;margin:2vw}h1{font-size:8vw;margin:.3em 0}button,select,summary{font:inherit;padding:.6em;border:none;border-radius:.4em;background:#65e5ff;color:black}section{display:grid;grid-template-columns:1fr 1fr .84fr;gap:1.5vw;padding:2vw 0;border-top:3px solid #888}section button{padding:2vw 0;background:#ffe248;font:900 10vw Arial;min-height:23vw}section button+button{background:white}section button:last-child{background:#b31125;color:white;font-size:6vw}small{display:block;font:bold 3.7vw system-ui}button:disabled{background:#333;color:#ddd}button:focus-visible,.active{outline:6px solid cyan;outline-offset:-6px}aside{position:sticky;top:0;background:black;padding:.4em 0;color:#ffe248}details{margin-bottom:.6em}p{overflow-wrap:anywhere}
 </style><h1>BSF羅馬書</h1><details id=settings open><summary>匯入錄音 · <span id=count>0</span> 首</summary>
 <p>從主畫面開啟後，到「我的 iPad → Romans」選取 MP3。相同課別會更新錄音。</p><button id=pick>選擇 MP3</button><input hidden multiple type=file id=files accept=".mp3,audio/mpeg"><p id=info role=status></p><div id=manual></div></details>
-<div id=offline>準備離線網頁中…</div><aside role=status id=msg>撳 A 或 B 播放</aside><main></main>
+<div id=offline>準備離線網頁中…</div><div id="storageStatus" role="status" style="color:#ffe248">檢查儲存狀態中…</div><aside role=status id=msg>撳 A 或 B 播放</aside><main></main>
 <script>
 const $=id=>document.getElementById(id), tracks=new Map(),buttons={},audio=new Audio()
 let current='',url
@@ -39,6 +39,7 @@ req.onsuccess=()=>{db=req.result;let q=db.transaction('audio').objectStore('audi
 function put(k,f){return new Promise((ok,no)=>{let tx=db.transaction('audio','readwrite');tx.oncomplete=()=>{show(k,f);localStorage.removeItem('romans-'+k);ok()};tx.onabort=no;tx.objectStore('audio').put(f.slice(0,f.size,'audio/mpeg'),k)})}
 $('pick').onclick=()=>$('files').click()
 $('files').onchange=async e=>{
+refreshStorage();
 let list=[...e.target.files],n=0,seen=new Set();e.target.value='';$('pick').disabled=true;stop()
 try{for(let f of list){
 if(!f.size||!(/\.mp3$/i.test(f.name)))continue
@@ -47,6 +48,33 @@ if(k&&!seen.has(k)){seen.add(k);await put(k,f);$('info').textContent='已匯入 
 let p=document.createElement('p'),s=document.createElement('select'),b=document.createElement('button');p.textContent=f.name+' ';s.add(new Option('揀課別',''));for(let key in buttons)s.add(new Option(key,key));b.textContent='配對';b.onclick=async()=>{if(s.value&&(!tracks.has(s.value)||confirm('更新 '+s.value+'？'))){try{await put(s.value,f);p.remove()}catch{$('info').textContent='儲存失敗，請檢查空間'}}};p.append(s,b);$('manual').append(p)}
 $('info').textContent='已匯入 '+n+' 首。'+($('manual').children.length?'請配對以下檔案。':'可以播放。')
 }catch{$('info').textContent='匯入中斷，請檢查剩餘空間再試。'}finally{$('pick').disabled=false}}
+let storageCheck;
+async function checkStorage() {
+  const status = $('storageStatus');
+  try {
+    const storage = navigator.storage;
+    if (!storage?.persisted || !storage?.persist) {
+      status.textContent = '一般離線儲存（裝置未支援持久儲存）';
+      return;
+    }
+    const granted = await storage.persisted() || await storage.persist();
+    status.textContent = granted ? '持久儲存已啟用' : '一般離線儲存（持久儲存未獲批准）';
+    status.style.color = granted ? '#79ff9e' : '#ffe248';
+  } catch {
+    status.textContent = '暫時未能確認儲存狀態';
+    status.style.color = '#ffe248';
+  }
+}
+function refreshStorage() {
+  if (!storageCheck) {
+    storageCheck = checkStorage().finally(() => { storageCheck = null; });
+  }
+  return storageCheck;
+}
+refreshStorage();
+window.addEventListener('pageshow', event => {
+  if (event.persisted) refreshStorage();
+});
 async function offline() {
   try {
     await navigator.serviceWorker.register('./bsf-romans-sw.js');
